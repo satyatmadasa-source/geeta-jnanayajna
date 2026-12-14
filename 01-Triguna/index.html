@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>ಗೀತಾ ಜ್ಞಾನಯಜ್ಞ — ತ್ರಿಗುಣ — ಸುವರ್ಣ, ರಜತ, ಕಬ್ಬಿಣ</title>
+    <style>
+        :root {
+            --bg-maroon: #1f060c; --bg-indigo: #0d0a26;
+            --surface-card: linear-gradient(145deg, #2d0e1d 0%, #190d2e 100%);
+            --gold-primary: #e5b94c; --gold-bright: #ffe680; --gold-verse: #ffdf73;
+            --text-light: #fdf6e3; --text-muted: #d8cab0;
+            --border-gold: rgba(229, 185, 76, 0.42);
+            --shadow-deep: 0 6px 22px rgba(0, 0, 0, 0.65);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            max-width: 100%; overflow-x: hidden;
+            font-family: system-ui, -apple-system, 'Noto Sans Kannada', 'Nudi', 'Tunga', sans-serif;
+            background: radial-gradient(circle at 50% 12%, #3a0d1c 0%, var(--bg-maroon) 46%, var(--bg-indigo) 100%);
+            color: var(--text-light); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+        }
+        body::before {
+            content: ""; position: fixed; top: 50%; left: 50%; width: 130vmax; height: 130vmax;
+            transform: translate(-50%, -50%);
+            background-image: radial-gradient(circle, rgba(229, 185, 76, 0.035) 1px, transparent 1px),
+                              repeating-conic-gradient(from 0deg, rgba(229, 185, 76, 0.018) 0deg 15deg, transparent 15deg 30deg);
+            background-size: 30px 30px, 100% 100%; pointer-events: none; z-index: 0;
+        }
+        #particle-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+        header { position: relative; z-index: 20; padding: 8px 12px; background: linear-gradient(180deg, rgba(16, 4, 9, 0.96) 0%, rgba(28, 7, 15, 0.88) 100%); border-bottom: 1px solid var(--border-gold); }
+        .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: 960px; margin: 0 auto; }
+        .title-block { min-width: 0; flex: 1; }
+        .game-super-title { font-size: clamp(0.74rem, 2.3vw, 0.86rem); font-weight: 700; color: var(--gold-primary); }
+        .game-title { font-size: clamp(0.98rem, 3.6vw, 1.32rem); font-weight: 800; background: linear-gradient(to right, #ffe680, #e5b94c, #ffd25a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.28; }
+        .subtitle { font-size: clamp(0.7rem, 2.3vw, 0.82rem); color: var(--text-muted); }
+        .controls-group { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+        .icon-btn { background: rgba(229, 185, 76, 0.14); border: 1px solid var(--border-gold); color: var(--gold-bright); border-radius: 10px; min-width: 36px; min-height: 36px; padding: 5px 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .icon-btn:active { transform: scale(0.94); background: rgba(229, 185, 76, 0.32); }
+        .icon-btn.active-toggle { background: rgba(229, 185, 76, 0.3); border-color: var(--gold-bright); }
+        .hud-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px auto 0; max-width: 960px; font-size: 0.78rem; }
+        .stat-pill { background: rgba(13, 10, 38, 0.82); border: 1px solid rgba(229, 185, 76, 0.32); padding: 3px 9px; border-radius: 99px; color: var(--gold-bright); font-weight: 700; white-space: nowrap; }
+        .progress-wrapper { flex: 1; height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; border: 1px solid rgba(229, 185, 76, 0.28); }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b8860b, #ffd700, #fff099); border-radius: 99px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+        main { position: relative; z-index: 10; flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 960px; margin: 0 auto; padding: 6px 10px 24px; }
+        .instruction-banner { text-align: center; font-size: clamp(0.76rem, 2.6vw, 0.88rem); line-height: 1.4; color: var(--text-muted); background: rgba(13, 10, 38, 0.65); border: 1px solid rgba(229, 185, 76, 0.24); padding: 5px 10px; border-radius: 10px; margin-bottom: 5px; }
+        .sticky-sculptures-shell { position: sticky; top: 0; z-index: 18; background: linear-gradient(180deg, rgba(28, 7, 15, 0.97) 0%, rgba(20, 7, 22, 0.95) 92%, rgba(20, 7, 22, 0) 100%); padding: 3px 0 6px; margin: 0 -4px; }
+        .sculptures-arena { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(6px, 2vw, 16px); padding: 0 4px; }
+        .sculpture-pedestal { position: relative; background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(13, 10, 38, 0.78) 100%); border: 1.5px solid rgba(229, 185, 76, 0.28); border-radius: 14px; padding: 5px 4px 7px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; cursor: pointer; transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.3s ease; }
+        .sculpture-pedestal.drag-over, .sculpture-pedestal.ready-target:hover { transform: translateY(-2px) scale(1.015); border-color: var(--gold-bright); background: rgba(229, 185, 76, 0.14); }
+        .sculpture-pedestal.ready-target { animation: pulseTarget 1.6s infinite ease-in-out; }
+        @keyframes pulseTarget { 0%, 100% { border-color: rgba(229, 185, 76, 0.45); } 50% { border-color: #ffe680; box-shadow: 0 0 12px rgba(255, 230, 128, 0.25); } }
+        .sculpture-pedestal.completed-sattvika { border-color: #ffd700; box-shadow: 0 0 22px rgba(255, 215, 0, 0.45), inset 0 0 14px rgba(255, 215, 0, 0.22); background: radial-gradient(circle at 50% 45%, rgba(255, 215, 0, 0.22), rgba(13, 10, 38, 0.85)); }
+        .sculpture-pedestal.completed-rajasika { border-color: #e2e8f0; box-shadow: 0 0 22px rgba(226, 232, 240, 0.42), inset 0 0 14px rgba(226, 232, 240, 0.2); background: radial-gradient(circle at 50% 45%, rgba(226, 232, 240, 0.2), rgba(13, 10, 38, 0.85)); }
+        .sculpture-pedestal.completed-tamasika { border-color: #94a3b8; box-shadow: 0 0 22px rgba(100, 116, 139, 0.48), inset 0 0 14px rgba(71, 85, 105, 0.3); background: radial-gradient(circle at 50% 45%, rgba(100, 116, 139, 0.24), rgba(13, 10, 38, 0.88)); }
+        .sculpture-svg-wrap { width: 100%; max-width: 96px; height: clamp(92px, 16vh, 144px); display: flex; align-items: center; justify-content: center; }
+        .sculpture-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65)); }
+        .sculpture-label { margin-top: 2px; font-size: clamp(0.86rem, 3vw, 1.06rem); font-weight: 800; text-align: center; }
+        .label-sattvika { color: #ffd966; } .label-rajasika { color: #e2e8f0; } .label-tamasika { color: #cbd5e1; }
+        .metal-tag { font-size: clamp(0.64rem, 2vw, 0.74rem); color: var(--text-muted); text-align: center; }
+        .count-dots { display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.32); }
+        .dot.filled-sattvika { background: #ffd700; box-shadow: 0 0 6px #ffd700; border-color: #fff; }
+        .dot.filled-rajasika { background: #e2e8f0; box-shadow: 0 0 6px #ffffff; border-color: #fff; }
+        .dot.filled-tamasika { background: #64748b; box-shadow: 0 0 6px #94a3b8; border-color: #cbd5e1; }
+        .feedback-drawer { background: linear-gradient(155deg, rgba(42, 11, 25, 0.97), rgba(14, 11, 38, 0.97)); border: 1.5px solid var(--gold-primary); border-radius: 14px; padding: 9px 11px; margin-bottom: 10px; box-shadow: var(--shadow-deep); display: none; scroll-margin-top: 175px; }
+        .feedback-drawer.visible { display: block; }
+        .fb-compact-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .fb-badge { font-size: 0.78rem; font-weight: 800; color: var(--gold-bright); background: rgba(229, 185, 76, 0.18); border: 1px solid rgba(229, 185, 76, 0.45); padding: 3px 10px; border-radius: 99px; }
+        .fb-points-pill { font-size: 0.78rem; font-weight: 800; color: #86efac; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(74, 222, 128, 0.4); padding: 3px 9px; border-radius: 99px; }
+        .fb-expand-btn { margin-top: 7px; background: rgba(229, 185, 76, 0.16); border: 1px solid var(--gold-primary); color: var(--gold-bright); border-radius: 10px; padding: 7px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+        .fb-details-body { display: none; margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(229, 185, 76, 0.35); }
+        .fb-details-body.expanded { display: block; }
+        .fb-detail-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+        .fb-verse-ref { font-size: 0.8rem; font-weight: 800; color: #ffe680; background: rgba(0, 0, 0, 0.35); padding: 3px 10px; border-radius: 99px; border: 1px solid rgba(229, 185, 76, 0.3); }
+        .fb-card-title { font-size: 0.94rem; font-weight: 800; color: #ffffff; margin-bottom: 8px; line-height: 1.45; }
+        .fb-section-block { background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(229, 185, 76, 0.25); border-radius: 11px; padding: 9px 11px; margin-bottom: 8px; }
+        .fb-section-label { font-size: 0.74rem; font-weight: 800; color: var(--gold-primary); margin-bottom: 4px; }
+        .fb-moola-shloka { font-size: clamp(0.95rem, 3.2vw, 1.12rem); font-weight: 700; color: var(--gold-verse); line-height: 1.72; white-space: pre-line; word-break: keep-all; overflow-wrap: break-word; }
+        .fb-close-btn { background: rgba(229, 185, 76, 0.2); border: 1px solid var(--gold-primary); color: var(--gold-bright); border-radius: 10px; padding: 8px 14px; font-size: 0.84rem; font-weight: 700; cursor: pointer; width: 100%; }
+        .cards-section { background: rgba(15, 7, 24, 0.8); border: 1px solid var(--border-gold); border-radius: 16px; padding: 10px; box-shadow: var(--shadow-deep); scroll-margin-top: 175px; }
+        .cards-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.8rem; color: var(--gold-primary); font-weight: 600; padding: 0 2px; }
+        .cards-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+        @media (min-width: 560px) { .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+        @media (min-width: 840px) { .cards-grid { grid-template-columns: repeat(3, 1fr); } }
+        .trait-card { position: relative; background: var(--surface-card); border: 1.5px solid rgba(229, 185, 76, 0.42); border-radius: 13px; padding: 13px 12px; color: var(--text-light); font-size: clamp(0.92rem, 3.1vw, 1.02rem); font-weight: 600; line-height: 1.48; text-align: center; cursor: grab; user-select: none; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; min-height: 56px; }
+        .trait-card.selected { border-color: #ffe680; background: linear-gradient(145deg, #4d1831 0%, #2a174d 100%); box-shadow: 0 0 16px rgba(255, 230, 128, 0.52); transform: translateY(-2px); }
+        .trait-card.dragging-ghost { position: fixed; z-index: 1000; pointer-events: none; opacity: 0.95; transform: scale(1.04); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78), 0 0 16px rgba(255, 215, 0, 0.55); border-color: #ffe680; }
+        @keyframes shakeError { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); border-color: #ff5252; } 40% { transform: translateX(7px); border-color: #ff5252; } 60% { transform: translateX(-5px); border-color: #ff5252; } 80% { transform: translateX(5px); border-color: #ff5252; } }
+        .shake-error { animation: shakeError 0.4s ease-in-out; }
+        body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(8, 3, 14, 0.86); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+        .modal-backdrop.active { opacity: 1; pointer-events: auto; }
+        .modal-card { background: linear-gradient(165deg, #2b0b19 0%, #120d2b 100%); border: 1.5px solid var(--gold-primary); border-radius: 20px; max-width: 540px; width: 100%; padding: 20px 18px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.88); text-align: center; max-height: 90vh; overflow-y: auto; }
+        .modal-badge { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; margin-bottom: 8px; background: rgba(229, 185, 76, 0.18); border: 1px solid var(--gold-primary); color: var(--gold-bright); }
+        .modal-title { font-size: 1.22rem; font-weight: 800; color: var(--gold-bright); margin-bottom: 8px; line-height: 1.4; }
+        .modal-body { font-size: 0.92rem; line-height: 1.62; color: var(--text-light); margin-bottom: 12px; text-align: left; }
+        .philosophical-note { background: rgba(229, 185, 76, 0.1); border: 1px dashed rgba(229, 185, 76, 0.5); border-radius: 12px; padding: 10px 12px; font-size: 0.84rem; line-height: 1.55; color: #f6e7c1; text-align: left; margin-bottom: 14px; }
+        .shloka-box { background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(229, 185, 76, 0.45); border-radius: 14px; padding: 12px; margin: 10px 0; text-align: center; }
+        .shloka-box-top { display: flex; justify-content: center; align-items: center; margin-bottom: 6px; }
+        .sanskrit-verse { font-size: clamp(0.95rem, 3.2vw, 1.12rem); font-weight: 700; color: var(--gold-verse); line-height: 1.72; white-space: pre-line; word-break: keep-all; overflow-wrap: break-word; margin-bottom: 6px; }
+        .shloka-ref { font-size: 0.82rem; font-weight: 700; color: var(--gold-primary); margin-bottom: 8px; }
+        .dedication-line { font-size: 0.94rem; font-weight: 800; color: #ffd966; }
+        .study-trigger-btn { background: rgba(229, 185, 76, 0.18); border: 1.5px solid var(--gold-primary); color: var(--gold-bright); border-radius: 12px; padding: 11px 14px; font-size: 0.92rem; font-weight: 800; cursor: pointer; width: 100%; margin: 8px 0 12px; }
+        .study-view { display: none; text-align: left; }
+        .study-view.active { display: block; }
+        .study-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 12px; }
+        .study-tab-btn { background: rgba(13, 10, 38, 0.85); border: 1.5px solid rgba(229, 185, 76, 0.35); color: var(--text-muted); border-radius: 10px; padding: 8px 4px; font-size: 0.8rem; font-weight: 800; cursor: pointer; text-align: center; }
+        .study-tab-btn.active { background: var(--gold-primary); color: #1f060c; border-color: var(--gold-bright); }
+        .study-group-panel { max-height: 52vh; overflow-y: auto; padding-right: 2px; }
+        .study-verse-card { background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(229, 185, 76, 0.35); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; }
+        .study-verse-ref { font-size: 0.78rem; font-weight: 800; color: var(--gold-primary); margin-bottom: 6px; }
+        .study-trait-list { list-style: none; margin-bottom: 8px; }
+        .study-trait-item { font-size: 0.9rem; font-weight: 700; color: #ffffff; padding: 3px 0; line-height: 1.45; }
+        .study-trait-item::before { content: "• "; color: var(--gold-bright); }
+        .study-shloka-text { font-size: 0.9rem; font-weight: 700; color: var(--gold-verse); line-height: 1.68; white-space: pre-line; background: rgba(255, 255, 255, 0.04); border-radius: 8px; padding: 8px 9px; }
+        .study-nav-row { display: flex; gap: 8px; margin-top: 10px; }
+        .study-nav-btn { flex: 1; background: rgba(229, 185, 76, 0.16); border: 1px solid var(--gold-primary); color: var(--gold-bright); border-radius: 10px; padding: 9px 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+        .stats-summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0 12px; }
+        .summary-tile { background: rgba(13, 10, 38, 0.78); border: 1px solid rgba(229, 185, 76, 0.3); border-radius: 10px; padding: 7px 6px; }
+        .summary-tile-label { font-size: 0.72rem; color: var(--text-muted); }
+        .summary-tile-val { font-size: 0.95rem; font-weight: 800; color: var(--gold-bright); margin-top: 2px; }
+        .btn-stack { display: flex; flex-direction: column; gap: 9px; }
+        .primary-btn { background: linear-gradient(135deg, #f3c64f 0%, #c89116 100%); color: #1f060c; border: none; border-radius: 12px; padding: 12px 18px; font-size: 0.96rem; font-weight: 800; cursor: pointer; width: 100%; }
+        .share-btn { background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: #ffffff; border: none; border-radius: 12px; padding: 12px 18px; font-size: 0.95rem; font-weight: 700; cursor: pointer; width: 100%; }
+        .toast-msg { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(90px); background: rgba(88, 15, 30, 0.97); border: 1px solid #ff8a80; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 600; z-index: 120; opacity: 0; visibility: hidden; pointer-events: none; transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s ease; text-align: center; max-width: 92vw; }
+        .toast-msg.info-toast { background: rgba(18, 48, 36, 0.97); border-color: #69f0ae; }
+        .toast-msg.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; pointer-events: auto; }
+    </style>
+</head>
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <header>
+        <div class="header-top">
+            <div class="title-block">
+                <div class="game-super-title" id="ui-super-title"></div>
+                <h1 class="game-title" id="ui-game-title"></h1>
+                <p class="subtitle" id="ui-subtitle"></p>
+            </div>
+            <div class="controls-group">
+                <button class="icon-btn" id="info-btn" aria-label="ಮಾರ್ಗದರ್ಶಿ"><span>ℹ️</span></button>
+                <button class="icon-btn" id="motion-btn" aria-label="ಚಲನೆ ಕಡಿಮೆ ಮಾಡಿ"><span>✨</span></button>
+                <button class="icon-btn" id="sound-btn" aria-label="ಧ್ವನಿ"><span id="sound-icon">🔊</span></button>
+                <button class="icon-btn" id="restart-btn" aria-label="ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ"><span>↻</span></button>
+            </div>
+        </div>
+        <div class="hud-bar">
+            <div class="stat-pill"><span id="ui-score-label"></span>: <span id="score-val">0</span></div>
+            <div class="progress-wrapper"><div class="progress-fill" id="progress-bar"></div></div>
+            <div class="stat-pill"><span id="placed-count">0</span> / 24</div>
+            <div class="stat-pill" id="timer-val">00:00</div>
+        </div>
+    </header>
+    <main>
+        <div class="instruction-banner" id="ui-instruction-banner"></div>
+        <div class="sticky-sculptures-shell" id="sticky-sculptures-shell">
+            <section class="sculptures-arena">
+                <div class="sculpture-pedestal" data-guna="sattvika" id="pedestal-sattvika" role="button" tabindex="0">
+                    <div class="sculpture-svg-wrap">
+                        <svg class="sculpture-svg" viewBox="0 0 120 230" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="neutralGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#4e4b59" stop-opacity="0.45"/>
+                                    <stop offset="45%" stop-color="#8b8799" stop-opacity="0.55"/>
+                                    <stop offset="100%" stop-color="#3c3947" stop-opacity="0.45"/>
+                                </linearGradient>
+                                <linearGradient id="goldMetalGrad" x1="0%" y1="0%" x2="100%" y2="15%">
+                                    <stop offset="0%" stop-color="#9e6b0b"/>
+                                    <stop offset="28%" stop-color="#f5c84c"/>
+                                    <stop offset="50%" stop-color="#fff4b8"/>
+                                    <stop offset="75%" stop-color="#d49b1a"/>
+                                    <stop offset="100%" stop-color="#7a5004"/>
+                                </linearGradient>
+                                <clipPath id="clip-sattvika"><rect id="fill-rect-sattvika" x="0" y="230" width="120" height="230"/></clipPath>
+                                <g id="human-sculpture-shape">
+                                    <path d="M26,214 L94,214 L100,224 L20,224 Z"/>
+                                    <rect x="32" y="206" width="56" height="8" rx="3"/>
+                                    <ellipse cx="60" cy="28" rx="13" ry="16"/>
+                                    <circle cx="60" cy="11" r="6"/>
+                                    <rect x="54" y="42" width="12" height="10" rx="4"/>
+                                    <path d="M36,54 C42,49 78,49 84,54 C91,60 95,88 92,118 C90,126 84,126 83,116 L80,82 L76,115 L82,206 L63,206 L60,142 L57,206 L38,206 L44,115 L40,82 L37,116 C36,126 30,126 28,118 C25,88 29,60 36,54 Z"/>
+                                </g>
+                            </defs>
+                            <use href="#human-sculpture-shape" fill="url(#neutralGrad)" stroke="rgba(255,230,128,0.35)" stroke-width="1.2"/>
+                            <g clip-path="url(#clip-sattvika)"><use href="#human-sculpture-shape" fill="url(#goldMetalGrad)" stroke="#fff3b0" stroke-width="1.3"/></g>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="sculpture-label label-sattvika" id="ui-label-sattvika"></div>
+                        <div class="metal-tag" id="ui-sub-sattvika"></div>
+                    </div>
+                    <div class="count-dots" id="dots-sattvika"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                </div>
+                <div class="sculpture-pedestal" data-guna="rajasika" id="pedestal-rajasika" role="button" tabindex="0">
+                    <div class="sculpture-svg-wrap">
+                        <svg class="sculpture-svg" viewBox="0 0 120 230" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="silverMetalGrad" x1="0%" y1="0%" x2="100%" y2="15%">
+                                    <stop offset="0%" stop-color="#64748b"/>
+                                    <stop offset="28%" stop-color="#cbd5e1"/>
+                                    <stop offset="52%" stop-color="#ffffff"/>
+                                    <stop offset="76%" stop-color="#94a3b8"/>
+                                    <stop offset="100%" stop-color="#475569"/>
+                                </linearGradient>
+                                <clipPath id="clip-rajasika"><rect id="fill-rect-rajasika" x="0" y="230" width="120" height="230"/></clipPath>
+                            </defs>
+                            <use href="#human-sculpture-shape" fill="url(#neutralGrad)" stroke="rgba(226,232,240,0.35)" stroke-width="1.2"/>
+                            <g clip-path="url(#clip-rajasika)"><use href="#human-sculpture-shape" fill="url(#silverMetalGrad)" stroke="#ffffff" stroke-width="1.3"/></g>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="sculpture-label label-rajasika" id="ui-label-rajasika"></div>
+                        <div class="metal-tag" id="ui-sub-rajasika"></div>
+                    </div>
+                    <div class="count-dots" id="dots-rajasika"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                </div>
+                <div class="sculpture-pedestal" data-guna="tamasika" id="pedestal-tamasika" role="button" tabindex="0">
+                    <div class="sculpture-svg-wrap">
+                        <svg class="sculpture-svg" viewBox="0 0 120 230" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="ironMetalGrad" x1="0%" y1="0%" x2="100%" y2="15%">
+                                    <stop offset="0%" stop-color="#1e242b"/>
+                                    <stop offset="32%" stop-color="#4a5568"/>
+                                    <stop offset="52%" stop-color="#718096"/>
+                                    <stop offset="78%" stop-color="#2d3748"/>
+                                    <stop offset="100%" stop-color="#171923"/>
+                                </linearGradient>
+                                <clipPath id="clip-tamasika"><rect id="fill-rect-tamasika" x="0" y="230" width="120" height="230"/></clipPath>
+                            </defs>
+                            <use href="#human-sculpture-shape" fill="url(#neutralGrad)" stroke="rgba(160,174,192,0.35)" stroke-width="1.2"/>
+                            <g clip-path="url(#clip-tamasika)"><use href="#human-sculpture-shape" fill="url(#ironMetalGrad)" stroke="#a0aec0" stroke-width="1.3"/></g>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="sculpture-label label-tamasika" id="ui-label-tamasika"></div>
+                        <div class="metal-tag" id="ui-sub-tamasika"></div>
+                    </div>
+                    <div class="count-dots" id="dots-tamasika"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                </div>
+            </section>
+        </div>
+        <section class="feedback-drawer" id="feedback-drawer" aria-live="polite">
+            <div class="fb-compact-bar"><span class="fb-badge" id="fb-guna-badge"></span><span class="fb-points-pill" id="fb-points-pill">+100 ಅಂಕಗಳು</span></div>
+            <button type="button" class="fb-expand-btn" id="fb-toggle-details-btn" aria-expanded="false">📖 ಮೂಲಶ್ಲೋಕ ನೋಡಿ</button>
+            <div class="fb-details-body" id="fb-details-body">
+                <div class="fb-detail-meta"><span class="fb-verse-ref" id="fb-verse-ref"></span></div>
+                <div class="fb-card-title" id="fb-trait-title"></div>
+                <div class="fb-section-block">
+                    <div class="fb-section-label"><span id="ui-heading-moola"></span></div>
+                    <div class="fb-moola-shloka" id="fb-moola-shloka"></div>
+                </div>
+                <button type="button" class="fb-close-btn" id="fb-close-details-btn">ಆಟಕ್ಕೆ ಹಿಂತಿರುಗಿ</button>
+            </div>
+        </section>
+        <section class="cards-section" id="cards-section">
+            <div class="cards-header">
+                <span id="ui-tray-title"></span>
+                <span id="selected-indicator"></span>
+            </div>
+            <div class="cards-grid" id="cards-grid"></div>
+        </section>
+    </main>
+    <div class="toast-msg" id="toast-msg" role="status"></div>
+    <div class="modal-backdrop active" id="guide-modal">
+        <div class="modal-card">
+            <div class="modal-badge">ಶ್ರೀಮದ್ಭಗವದ್ಗೀತೆ • ಜ್ಞಾನಯಜ್ಞ</div>
+            <h2 class="modal-title" id="ui-welcome-title"></h2>
+            <p class="modal-body" id="ui-welcome-body"></p>
+            <div class="philosophical-note" id="ui-metaphor-note"></div>
+            <button class="primary-btn" id="start-game-btn"></button>
+        </div>
+    </div>
+    <div class="modal-backdrop" id="complete-modal">
+        <div class="modal-card">
+            <div id="results-view">
+                <div class="modal-badge">ಜ್ಞಾನಯಜ್ಞ ಸಂಪೂರ್ಣ</div>
+                <h2 class="modal-title" id="ui-complete-heading"></h2>
+                <p class="modal-body" style="text-align:center; margin-bottom:8px;" id="ui-complete-sub"></p>
+                <div class="shloka-box">
+                    <div class="shloka-box-top"><span style="font-size:0.78rem; font-weight:800; color:var(--gold-primary);">ಮೂಲಶ್ಲೋಕ</span></div>
+                    <div class="sanskrit-verse" id="ui-sanskrit-verse"></div>
+                    <div class="shloka-ref" id="ui-sanskrit-ref"></div>
+                    <div class="dedication-line" id="ui-dedication-line"></div>
+                </div>
+                <div class="stats-summary-grid">
+                    <div class="summary-tile"><div class="summary-tile-label">ಅಂತಿಮ ಅಂಕಗಳು</div><div class="summary-tile-val" id="final-score-val">0 / 2400</div></div>
+                    <div class="summary-tile"><div class="summary-tile-label">ಸರಿಯಾದ ಉತ್ತರಗಳು</div><div class="summary-tile-val" id="final-correct-val">24 / 24</div></div>
+                    <div class="summary-tile"><div class="summary-tile-label">ತಪ್ಪು ಪ್ರಯತ್ನಗಳು</div><div class="summary-tile-val" id="final-wrong-val">0</div></div>
+                    <div class="summary-tile"><div class="summary-tile-label">ತೆಗೆದುಕೊಂಡ ಸಮಯ</div><div class="summary-tile-val" id="final-time-val">00:00</div></div>
+                </div>
+                <button type="button" class="study-trigger-btn" id="open-study-btn">📖 ತ್ರಿಗುಣಗಳ ಸಮಗ್ರ ಅಧ್ಯಯನ</button>
+                <div class="btn-stack">
+                    <button class="share-btn" id="share-result-btn"></button>
+                    <button class="primary-btn" id="play-again-btn"></button>
+                </div>
+            </div>
+            <div class="study-view" id="study-view">
+                <div style="text-align:center;">
+                    <div class="modal-badge">ತ್ರಿಗುಣಗಳ ಸಮಗ್ರ ಅಧ್ಯಯನ • ೨೪ ಗುಣಲಕ್ಷಣಗಳು</div>
+                    <h2 class="modal-title" style="font-size:1.1rem;">ತ್ರಿಗುಣಗಳ ಸಮಗ್ರ ಅಧ್ಯಯನ</h2>
+                </div>
+                <div class="study-tabs" role="tablist">
+                    <button type="button" class="study-tab-btn active" data-study-guna="sattvika">ಸಾತ್ತ್ವಿಕ (8)</button>
+                    <button type="button" class="study-tab-btn" data-study-guna="rajasika">ರಾಜಸ (8)</button>
+                    <button type="button" class="study-tab-btn" data-study-guna="tamasika">ತಾಮಸ (8)</button>
+                </div>
+                <div class="study-group-panel" id="study-group-panel"></div>
+                <div class="study-nav-row">
+                    <button type="button" class="study-nav-btn" id="study-prev-group">← ಹಿಂದಿನ ಗುಣ</button>
+                    <button type="button" class="study-nav-btn" id="study-next-group">ಮುಂದಿನ ಗುಣ →</button>
+                </div>
+                <div class="btn-stack" style="margin-top:10px;">
+                    <button type="button" class="primary-btn" id="close-study-btn">ಫಲಿತಾಂಶಕ್ಕೆ ಹಿಂತಿರುಗಿ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const GAME_CONTENT = {
+    "config": {
+        "version": "4.0",
+        "interfaceLang": "kn",
+        "cardLang": "kn",
+        "defaultSanskritScript": "kn",
+        "completionVerseKey": "14.26"
+    },
+    "i18n": {
+        "kn": {
+            "superTitle": "ಗೀತಾ ಜ್ಞಾನಯಜ್ಞ",
+            "gameTitle": "ತ್ರಿಗುಣ — ಸುವರ್ಣ, ರಜತ, ಕಬ್ಬಿಣ",
+            "subtitle": "ಶ್ರೀಮದ್ಭಗವದ್ಗೀತೆ • ಅಧ್ಯಾಯ ೧೪, ೧೭ ಮತ್ತು ೧೮",
+            "welcomeTitle": "ತ್ರಿಗುಣ ಜ್ಞಾನಯಜ್ಞಕ್ಕೆ ಸ್ವಾಗತ",
+            "welcomeBody": "ಪ್ರಕೃತಿಯ ಸತ್ತ್ವ, ರಜಸ್ಸು ಮತ್ತು ತಮಸ್ಸು ಎಂಬ ಮೂರು ಗುಣಗಳ ಲಕ್ಷಣಗಳನ್ನು ಶ್ರೀಮದ್ಭಗವದ್ಗೀತೆಯ ೧೪, ೧೭ ಮತ್ತು ೧೮ನೇ ಅಧ್ಯಾಯಗಳಲ್ಲಿ ವಿವರಿಸಲಾಗಿದೆ. ಕೆಳಗಿನ ೨೪ ಕಾರ್ಡ್‌ಗಳನ್ನು ಸರಿಯಾದ ಮೂರ್ತಿಗೆ ಜೋಡಿಸಿ.",
+            "metaphorNote": "ವಿಶೇಷ ಸ್ಪಷ್ಟನೆ: ಇಲ್ಲಿ ಬಳಸಿರುವ ಸುವರ್ಣ (ಚಿನ್ನ), ರಜತ (ಬೆಳ್ಳಿ) ಮತ್ತು ಕಬ್ಬಿಣ ಕೇವಲ ಕಲಾತ್ಮಕ ಸಂಕೇತಗಳು ಮಾತ್ರ; ಇವು ಭಗವದ್ಗೀತೆಯಲ್ಲಿ ಉಲ್ಲೇಖಿಸಲಾದ ಲೋಹಗಳ ವರ್ಗೀಕರಣಗಳಲ್ಲ. ಈ ಆಟವು ಆಟಗಾರರನ್ನು ಸಾತ್ತ್ವಿಕ, ರಾಜಸ ಅಥವಾ ತಾಮಸ ಎಂದು ವರ್ಗೀಕರಿಸುವುದಿಲ್ಲ.",
+            "gameplayInstruction": "ಕಾರ್ಡ್ ಒತ್ತಿ ಆಯ್ಕೆಮಾಡಿ ನಂತರ ಮೇಲಿನ ಮೂರ್ತಿಯನ್ನು ಒತ್ತಿ (ಅಥವಾ ಕಾರ್ಡ್ ಅನ್ನು ಮೂರ್ತಿಯ ಮೇಲೆ ಎಳೆಯಿರಿ).",
+            "correctPrefix": "ಸರಿಯಾದ ಆಯ್ಕೆ!",
+            "incorrectMessage": "ಈ ಲಕ್ಷಣವು ಈ ಮೂರ್ತಿಗೆ ಸೇರುವುದಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.",
+            "selectCardPrompt": "ಕಾರ್ಡ್ ಆರಿಸಿ",
+            "placeCardPrompt": "ಮೂರ್ತಿಯನ್ನು ಒತ್ತಿ",
+            "selectFirstToast": "ಮೊದಲು ಕೆಳಗಿನ ಒಂದು ಕಾರ್ಡ್ ಅನ್ನು ಆರಿಸಿ.",
+            "headingMoola": "ಮೂಲಶ್ಲೋಕ",
+            "verseRefPrefix": "ಶ್ರೀಮದ್ಭಗವದ್ಗೀತೆ",
+            "completionHeading": "ಅಭಿನಂದನೆಗಳು!",
+            "completionSubheading": "ತ್ರಿಗುಣ ಜ್ಞಾನಯಜ್ಞ ಸಂಪೂರ್ಣಗೊಂಡಿದೆ.",
+            "completionRef": "ಶ್ರೀಮದ್ಭಗವದ್ಗೀತೆ 14.26",
+            "dedicationLine": "ಶ್ರೀಕೃಷ್ಣಾರ್ಪಣಮಸ್ತು",
+            "shareInvite": "ನೀವೂ ಈ ಗೀತಾ ಜ್ಞಾನಯಜ್ಞ ಆಟವನ್ನು ಆಡಿ ತ್ರಿಗುಣಗಳ ಬಗ್ಗೆ ತಿಳಿಯಿರಿ:",
+            "startButtonLabel": "ಆಟ ಪ್ರಾರಂಭಿಸಿ",
+            "playAgainButtonLabel": "ಮತ್ತೊಮ್ಮೆ ಆಡಿ ↻",
+            "shareButtonLabel": "ಫಲಿತಾಂಶ ಹಂಚಿಕೊಳ್ಳಿ (WhatsApp)",
+            "labels": {
+                "sattvika": "ಸಾತ್ತ್ವಿಕ",
+                "sattvikaSub": "ಸುವರ್ಣ ಸಂಕೇತ",
+                "rajasika": "ರಾಜಸ",
+                "rajasikaSub": "ರಜತ ಸಂಕೇತ",
+                "tamasika": "ತಾಮಸ",
+                "tamasikaSub": "ಕಬ್ಬಿಣ ಸಂಕೇತ",
+                "score": "ಅಂಕಗಳು",
+                "trayTitle": "ಗುಣಲಕ್ಷಣ ಕಾರ್ಡ್‌ಗಳು"
+            }
+        }
+    },
+    "verses": {
+        "14.6": {
+            "devanagari": "तत्र सत्त्वं निर्मलत्वात्प्रकाशकमनामयम् ।\nसुखसङ्गेन बध्नाति ज्ञानसङ्गेन चानघ ॥",
+            "kannada": "ತತ್ರ ಸತ್ತ್ವಂ ನಿರ್ಮಲತ್ವಾತ್ ಪ್ರಕಾಶಕಮನಾಮಯಮ್ ।\nಸುಖಸಂಗೇನ ಬಧ್ನಾತಿ ಜ್ಞಾನಸಂಗೇನ ಚಾನಘ ॥"
+        },
+        "14.7": {
+            "devanagari": "रजो रागात्मकं विद्धि तृष्णासङ्गसमुद्भवम् ।\nतन्निबध्नाति कौन्तेय कर्मसङ्गेन देहिनम् ॥",
+            "kannada": "ರಜೋ ರಾಗಾತ್ಮಕಂ ವಿದ್ಧಿ ತೃಷ್ಣಾಸಂಗಸಮುದ್ಭವಮ್ ।\nತನ್ನಿಬಧ್ನಾತಿ ಕೌಂತೇಯ ಕರ್ಮಸಂಗೇನ ದೇಹಿನಮ್ ॥"
+        },
+        "14.8": {
+            "devanagari": "तमस्त्वज्ञानजं विद्धि मोहनं सर्वदेहिनाम् ।\nप्रमादालस्यनिद्राभिस्तन्निबध्नाति भारत ॥",
+            "kannada": "ತಮಸ್ತ್ವಜ್ಞಾನಜಂ ವಿದ್ಧಿ ಮೋಹನಂ ಸರ್ವದೇಹಿನಾಮ್ ।\nಪ್ರಮಾದಾಲಸ್ಯನಿದ್ರಾಭಿಸ್ತನ್ನಿಬಧ್ನಾತಿ ಭಾರತ ॥"
+        },
+        "14.11": {
+            "devanagari": "सर्वद्वारेषु देहेऽस्मिन्प्रकाश उपजायते ।\nज्ञानं यदा तदा विद्याद्विवृद्धं सत्त्वमित्युत ॥",
+            "kannada": "ಸರ್ವದ್ವಾರೇಷು ದೇಹೇऽಸ್ಮಿನ್ ಪ್ರಕಾಶ ಉಪಜಾಯತೇ ।\nಜ್ಞಾನಂ ಯದಾ ತದಾ ವಿದ್ಯಾತ್ ವಿವೃದ್ಧಂ ಸತ್ತ್ವಮಿತ್ಯುತ ॥"
+        },
+        "14.12": {
+            "devanagari": "लोभः प्रवृत्तिरारम्भः कर्मणामशमः स्पृहा ।\nरजस्येतानि जायन्ते विवृद्धे भरतर्षभ ॥",
+            "kannada": "ಲೋಭಃ ಪ್ರವೃತ್ತಿರಾರಂಭಃ ಕರ್ಮಣಾಮಶಮಃ ಸ್ಪೃಹಾ ।\nರಜಸ್ಯೇತಾನಿ ಜಾಯಂತೇ ವಿವೃದ್ಧೇ ಭರತರ್ಷಭ ॥"
+        },
+        "14.26": {
+            "devanagari": "मां च योऽव्यभिचारेण भक्तियोगेन सेवते ।\nस गुणान्समतीत्यैतान्ब्रह्मभूयाय कल्पते ॥",
+            "kannada": "ಮಾಂ ಚ ಯೋऽವ್ಯಭಿಚಾರೇಣ ಭಕ್ತಿಯೋಗೇನ ಸೇವತೇ ।\nಸ ಗುಣಾನ್ಸಮತೀತ್ಯೈತಾನ್ಬ್ರಹ್ಮಭೂಯಾಯ ಕಲ್ಪತೇ ॥"
+        },
+        "17.4": {
+            "devanagari": "यजन्ते सात्त्विका देवान्यक्षरक्षांसि राजसाः ।\nप्रेतान्भूतगणांश्चान्ये यजन्ते तामसा जनाः ॥",
+            "kannada": "ಯಜಂತೇ ಸಾತ್ತ್ವಿಕಾ ದೇವಾನ್ ಯಕ್ಷರಕ್ಷಾಂಸಿ ರಾಜಸಾಃ ।\nಪ್ರೇತಾನ್ ಭೂತಗಣಾಂಶ್ಚಾನ್ಯೇ ಯಜಂತೇ ತಾಮಸಾ ಜನಾಃ ॥"
+        },
+        "17.8": {
+            "devanagari": "आयुःसत्त्वबलारोग्यसुखप्रीतिविवर्धनाः ।\nरस्याः स्निग्धाः स्थिरा हृद्या आहाराः सात्त्विकप्रियाः ॥",
+            "kannada": "ಆಯುಃಸತ್ತ್ವಬಲಾರೋಗ್ಯಸುಖಪ್ರೀತಿವಿವರ್ಧನಾಃ ।\nರಸ್ಯಾಃ ಸ್ನಿಗ್ಧಾಃ ಸ್ಥಿರಾ ಹೃದ್ಯಾ ಆಹಾರಾಃ ಸಾತ್ತ್ವಿಕಪ್ರಿಯಾಃ ॥"
+        },
+        "17.9": {
+            "devanagari": "कट्वाम्ललवणात्युष्णतीक्ष्णरूक्षविदाहिनः ।\nआहारा राजसस्येष्टा दुःखशोकामयप्रदाः ॥",
+            "kannada": "ಕಟ್ವಾಮ್ಲಲವಣಾತ್ಯುಷ್ಣತೀಕ್ಷ್ಣರೂಕ್ಷವಿದಾಹಿನಃ ।\nಆಹಾರಾ ರಾಜಸಸ್ಯೇಷ್ಟಾ ದುಃಖಶೋಕಾಮಯಪ್ರದಾಃ ॥"
+        },
+        "17.10": {
+            "devanagari": "यातयामं गतरसं पूति पर्युषितं च यत् ।\nउच्छिष्टमपि चामेध्यं भोजनं तामसप्रियम् ॥",
+            "kannada": "ಯಾತಯಾಮಂ ಗತರಸಂ ಪೂತಿ ಪರ್ಯುಷಿತಂ ಚ ಯತ್ ।\nಉಚ್ಛಿಷ್ಟಮಪಿ ಚಾಮೇಧ್ಯಂ ಭೋಜನಂ ತಾಮಸಪ್ರಿಯಮ್ ॥"
+        },
+        "17.19": {
+            "devanagari": "मूढग्राहेणात्मनो यत्पीडया क्रियते तपः ।\nपरस्योत्सादनार्थं वा तत्तामसमुदाहृतम् ॥",
+            "kannada": "ಮೂಢಗ್ರಾಹೇಣಾತ್ಮನೋ ಯತ್ಪೀಡಯಾ ಕ್ರಿಯತೇ ತಪಃ ।\nಪರಸ್ಯೋತ್ಸಾದನಾರ್ಥಂ ವಾ ತತ್ತಾಮಸಮುದಾಹೃತಮ್ ॥"
+        },
+        "17.20": {
+            "devanagari": "दातव्यमिति यद्दानं दीयतेऽनुपकारिणे ।\nदेशे काले च पात्रे च तद्दानं सात्त्विकं स्मृतम् ॥",
+            "kannada": "ದಾತವ್ಯಮಿತಿ ಯದ್ದಾನಂ ದೀಯತೇऽನುಪಕಾರಿಣೇ ।\nದೇಶೇ ಕಾಲೇ ಚ ಪಾತ್ರೇ ಚ ತದ್ದಾನಂ ಸಾತ್ತ್ವಿಕಂ ಸ್ಮೃತಮ್ ॥"
+        },
+        "17.21": {
+            "devanagari": "यत्तु प्रत्युपकारार्थं फलमुद्दिश्य वा पुनः ।\nदीयते च परिक्लिष्टं तद्दानं राजसं स्मृतम् ॥",
+            "kannada": "ಯತ್ತು ಪ್ರತ್ಯುಪಕಾರಾರ್ಥಂ ಫಲಮುದ್ದಿಶ್ಯ ವಾ ಪುನಃ ।\nದೀಯತೇ ಚ ಪರಿಕ್ಲಿಷ್ಟಂ ತದ್ದಾನಂ ರಾಜಸಂ ಸ್ಮೃತಮ್ ॥"
+        },
+        "17.22": {
+            "devanagari": "अदेशकाले यद्दानमपात्रेभ्यश्च दीयते ।\nअसत्कृतमवज्ञातं तत्तामसमुदाहृतम् ॥",
+            "kannada": "ಅದೇಶಕಾಲೇ ಯದ್ದಾನಮಪಾತ್ರೇಭ್ಯಶ್ಚ ದೀಯತೇ ।\nಅಸತ್ಕೃತಮವಜ್ಞಾತಂ ತತ್ತಾಮಸಮುದಾಹೃತಮ್ ॥"
+        },
+        "18.8": {
+            "devanagari": "दुःखमित्येव यत्कर्म कायक्लेशभयात्त्यजेत् ।\nस कृत्वा राजसं त्यागं नैव त्यागफलं लभेत् ॥",
+            "kannada": "ದುಃಖಮಿತ್ಯೇವ ಯತ್ಕರ್ಮ ಕಾಯಕ್ಲೇಶಭಯಾತ್ ತ್ಯಜೇತ್ ।\nಸ ಕೃತ್ವಾ ರಾಜಸಂ ತ್ಯಾಗಂ ನೈವ ತ್ಯಾಗಫಲಂ ಲಭೇತ್ ॥"
+        },
+        "18.23": {
+            "devanagari": "नियतं सङ्गरहितमरागद्वेषतः कृतम् ।\nअफलप्रेप्सुना कर्म यत्तत्सात्त्विकमुच्यते ॥",
+            "kannada": "ನಿಯತಂ ಸಂಗರಹಿತಮರಾಗದ್ವೇಷತಃ ಕೃತಮ್ ।\nಅಫಲಪ್ರೇಪ್ಸುನಾ ಕರ್ಮ ಯತ್ತತ್ಸಾತ್ತ್ವಿಕಮುಚ್ಯತೇ ॥"
+        },
+        "18.24": {
+            "devanagari": "यत्तु कामेप्सुना कर्म साहंकारेण वा पुनः ।\nक्रियते बहुलायासं तद्राजसमुदाहृतम् ॥",
+            "kannada": "ಯತ್ತು ಕಾಮೇಪ್ಸುನಾ ಕರ್ಮ ಸಾಹಂಕಾರೇಣ ವಾ ಪುನಃ ।\nಕ್ರಿಯತೇ ಬಹುಲಾಯಾಸಂ ತದ್ರಾಜಸಮುದಾಹೃತಮ್ ॥"
+        },
+        "18.25": {
+            "devanagari": "अनुबन्धं क्षयं हिंसामनवेक्ष्य च पौरुषम् ।\nमोहादारभ्यते कर्म यत्तत्तामसमुच्यते ॥",
+            "kannada": "ಅನುಬಂಧಂ ಕ್ಷಯಂ ಹಿಂಸಾಮನವೇಕ್ಷ್ಯ ಚ ಪೌರುಷಮ್ ।\nಮೋಹಾದಾರಭ್ಯತೇ ಕರ್ಮ ಯತ್ತತ್ತಾಮಸಮುಚ್ಯತೇ ॥"
+        },
+        "18.26": {
+            "devanagari": "मुक्तसङ्गोऽनहंवादी धृत्युत्साहसमन्वितः ।\nसिद्ध्यसिद्ध्योर्निर्विकारः कर्ता सात्त्विक उच्यते ॥",
+            "kannada": "ಮುಕ್ತಸಂಗೋऽನಹಂವಾದೀ ಧೃತ್ಯುತ್ಸಾಹಸಮನ್ವಿತಃ ।\nಸಿದ್ಧ್ಯಸಿದ್ಧ್ಯೋರ್ನಿರ್ವಿಕಾರಃ ಕರ್ತಾ ಸಾತ್ತ್ವಿಕ ಉಚ್ಯತೇ ॥"
+        },
+        "18.30": {
+            "devanagari": "प्रवृत्तिं च निवृत्तिं च कार्याकार्ये भयाभये ।\nबन्धं मोक्षं च या वेत्ति बुद्धिः सा पार्थ सात्त्विकी ॥",
+            "kannada": "ಪ್ರವೃತ್ತಿಂ ಚ ನಿವೃತ್ತಿಂ ಚ ಕಾರ್ಯಾಕಾರ್ಯೇ ಭಯಾಭಯೇ ।\nಬಂಧಂ ಮೋಕ್ಷಂ ಚ ಯಾ ವೇತ್ತಿ ಬುದ್ಧಿಃ ಸಾ ಪಾರ್ಥ ಸಾತ್ತ್ವಿಕೀ ॥"
+        },
+        "18.31": {
+            "devanagari": "यया धर्ममधर्मं च कार्यं चाकार्यमेव च ।\nअयथावत्प्रजानाति बुद्धिः सा पार्थ राजसी ॥",
+            "kannada": "ಯಯಾ ಧರ್ಮಮಧರ್ಮಂ ಚ ಕಾರ್ಯಂ ಚಾಕಾರ್ಯಮೇವ ಚ ।\nಅಯಥಾವತ್ ಪ್ರಜಾನಾತಿ ಬುದ್ಧಿಃ ಸಾ ಪಾರ್ಥ ರಾಜಸೀ ॥"
+        },
+        "18.37": {
+            "devanagari": "यत्तदग्रे विषमिव परिणामेऽमृतोपमम् ।\nतत्सुखं सात्त्विकं प्रोक्तमात्मबुद्धिप्रसादजम् ॥",
+            "kannada": "ಯತ್ತದಗ್ರೇ ವಿಷಮಿವ ಪರಿಣಾಮೇऽಮೃತೋಪಮಮ್ ।\nತತ್ಸುಖಂ ಸಾತ್ತ್ವಿಕಂ ಪ್ರೋಕ್ತಮಾತ್ಮಬುದ್ಧಿಪ್ರಸಾದಜಮ್ ॥"
+        }
+    },
+    "cards": [
+        {
+            "id": "S1",
+            "guna": "sattvika",
+            "reference": "14.11",
+            "content": {
+                "kn": {
+                    "cardText": "ಜ್ಞಾನದ ಪ್ರಕಾಶ"
+                }
+            }
+        },
+        {
+            "id": "S2",
+            "guna": "sattvika",
+            "reference": "14.6",
+            "content": {
+                "kn": {
+                    "cardText": "ನಿರ್ಮಲತೆ"
+                }
+            }
+        },
+        {
+            "id": "S3",
+            "guna": "sattvika",
+            "reference": "17.8",
+            "content": {
+                "kn": {
+                    "cardText": "ಆಯುಷ್ಯ, ಬಲ ಮತ್ತು ಆರೋಗ್ಯ ವೃದ್ಧಿಸುವ ಆಹಾರ"
+                }
+            }
+        },
+        {
+            "id": "S4",
+            "guna": "sattvika",
+            "reference": "17.20",
+            "content": {
+                "kn": {
+                    "cardText": "ಪ್ರತ್ಯುಪಕಾರ ನಿರೀಕ್ಷಿಸದೆ ಯೋಗ್ಯರಿಗೆ ಮಾಡುವ ದಾನ"
+                }
+            }
+        },
+        {
+            "id": "S5",
+            "guna": "sattvika",
+            "reference": "18.23",
+            "content": {
+                "kn": {
+                    "cardText": "ಫಲಾಪೇಕ್ಷೆಯಿಲ್ಲದೆ ಭಗವದರ್ಪಣ ಬುದ್ಧಿಯಿಂದ ಮಾಡುವ ಕರ್ತವ್ಯಕರ್ಮ"
+                }
+            }
+        },
+        {
+            "id": "S6",
+            "guna": "sattvika",
+            "reference": "18.26",
+            "content": {
+                "kn": {
+                    "cardText": "ಅಹಂಕಾರವಿಲ್ಲದೆ ಧೈರ್ಯ ಮತ್ತು ಉತ್ಸಾಹದಿಂದ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದು"
+                }
+            }
+        },
+        {
+            "id": "S7",
+            "guna": "sattvika",
+            "reference": "18.30",
+            "content": {
+                "kn": {
+                    "cardText": "ಕರ್ತವ್ಯ ಮತ್ತು ಅಕರ್ತವ್ಯಗಳನ್ನು ಸರಿಯಾಗಿ ತಿಳಿಯುವ ಬುದ್ಧಿ"
+                }
+            }
+        },
+        {
+            "id": "S8",
+            "guna": "sattvika",
+            "reference": "18.37",
+            "content": {
+                "kn": {
+                    "cardText": "ಆರಂಭದಲ್ಲಿ ವಿಷದಂತೆ, ಪರಿಣಾಮದಲ್ಲಿ ಅಮೃತದಂತಿರುವ ಸುಖ"
+                }
+            }
+        },
+        {
+            "id": "R1",
+            "guna": "rajasika",
+            "reference": "14.7",
+            "content": {
+                "kn": {
+                    "cardText": "ವಿಷಯಾಸಕ್ತಿ"
+                }
+            }
+        },
+        {
+            "id": "R2",
+            "guna": "rajasika",
+            "reference": "14.12",
+            "content": {
+                "kn": {
+                    "cardText": "ಲೋಭ"
+                }
+            }
+        },
+        {
+            "id": "R3",
+            "guna": "rajasika",
+            "reference": "17.9",
+            "content": {
+                "kn": {
+                    "cardText": "ಅತಿಯಾದ ಖಾರ, ಹುಳಿ ಮತ್ತು ಉಪ್ಪಿನ ಆಹಾರ"
+                }
+            }
+        },
+        {
+            "id": "R4",
+            "guna": "rajasika",
+            "reference": "17.21",
+            "content": {
+                "kn": {
+                    "cardText": "ಪ್ರತಿಫಲಾಪೇಕ್ಷೆಯಿಂದ ಮಾಡುವ ದಾನ"
+                }
+            }
+        },
+        {
+            "id": "R5",
+            "guna": "rajasika",
+            "reference": "18.24",
+            "content": {
+                "kn": {
+                    "cardText": "ಫಲಾಪೇಕ್ಷೆ ಮತ್ತು ಕರ್ತೃತ್ವಾಭಿಮಾನದಿಂದ ಮಾಡುವ ಕರ್ಮ"
+                }
+            }
+        },
+        {
+            "id": "R6",
+            "guna": "rajasika",
+            "reference": "17.4",
+            "content": {
+                "kn": {
+                    "cardText": "ಯಕ್ಷ ಮತ್ತು ರಾಕ್ಷಸರ ಪೂಜೆ"
+                }
+            }
+        },
+        {
+            "id": "R7",
+            "guna": "rajasika",
+            "reference": "18.8",
+            "content": {
+                "kn": {
+                    "cardText": "ದೇಹಕ್ಕೆ ಕಷ್ಟವಾಗುತ್ತದೆ ಎಂಬ ಭಯದಿಂದ ಕರ್ತವ್ಯವನ್ನು ತ್ಯಜಿಸುವುದು"
+                }
+            }
+        },
+        {
+            "id": "R8",
+            "guna": "rajasika",
+            "reference": "18.31",
+            "content": {
+                "kn": {
+                    "cardText": "ಧರ್ಮ ಮತ್ತು ಅಧರ್ಮಗಳನ್ನು ಯಥಾರ್ಥವಾಗಿ ತಿಳಿಯದ ಬುದ್ಧಿ"
+                }
+            }
+        },
+        {
+            "id": "T1",
+            "guna": "tamasika",
+            "reference": "14.8",
+            "content": {
+                "kn": {
+                    "cardText": "ಅಜ್ಞಾನ ಮತ್ತು ಮೋಹ"
+                }
+            }
+        },
+        {
+            "id": "T2",
+            "guna": "tamasika",
+            "reference": "14.8",
+            "content": {
+                "kn": {
+                    "cardText": "ಅಜಾಗರೂಕತೆ, ಆಲಸ್ಯ ಮತ್ತು ಅತಿನಿದ್ರೆ"
+                }
+            }
+        },
+        {
+            "id": "T3",
+            "guna": "tamasika",
+            "reference": "17.10",
+            "content": {
+                "kn": {
+                    "cardText": "ಹಳಸಿದ, ದುರ್ಗಂಧಯುಕ್ತ ಮತ್ತು ಅಪವಿತ್ರ ಆಹಾರ"
+                }
+            }
+        },
+        {
+            "id": "T4",
+            "guna": "tamasika",
+            "reference": "17.22",
+            "content": {
+                "kn": {
+                    "cardText": "ಅಪಾತ್ರರಿಗೆ ಅಥವಾ ತಿರಸ್ಕಾರದಿಂದ ಮಾಡುವ ದಾನ"
+                }
+            }
+        },
+        {
+            "id": "T5",
+            "guna": "tamasika",
+            "reference": "18.25",
+            "content": {
+                "kn": {
+                    "cardText": "ಪರಿಣಾಮವನ್ನು ವಿಚಾರಿಸದೆ ಮೋಹದಿಂದ ಮಾಡುವ ಕರ್ಮ"
+                }
+            }
+        },
+        {
+            "id": "T6",
+            "guna": "tamasika",
+            "reference": "17.4",
+            "content": {
+                "kn": {
+                    "cardText": "ಪ್ರೇತ ಮತ್ತು ಭೂತಗಣಗಳ ಪೂಜೆ"
+                }
+            }
+        },
+        {
+            "id": "T7",
+            "guna": "tamasika",
+            "reference": "17.19",
+            "content": {
+                "kn": {
+                    "cardText": "ಮೂಢಗ್ರಹದಿಂದ ತನ್ನನ್ನು ಪೀಡಿಸಿಕೊಂಡು ಮಾಡುವ ತಪಸ್ಸು"
+                }
+            }
+        },
+        {
+            "id": "T8",
+            "guna": "tamasika",
+            "reference": "17.19",
+            "content": {
+                "kn": {
+                    "cardText": "ಇತರರಿಗೆ ಕೇಡುಂಟುಮಾಡಲು ಮಾಡುವ ತಪಸ್ಸು"
+                }
+            }
+        }
+    ]
+};
+        const DEVA_VOWELS = { 'अ':'ಅ','आ':'ಆ','इ':'ಇ','ई':'ಈ','उ':'ಉ','ऊ':'ಊ','ऋ':'ಋ','ॠ':'ೠ','ऌ':'ಌ','ॡ':'ೡ','ए':'ಏ','ऐ':'ಐ','ओ':'ಓ','औ':'ಔ' };
+        const DEVA_MATRAS = { 'ा':'ಾ','ि':'ಿ','ी':'ೀ','ु':'ು','ू':'ೂ','ृ':'ೃ','ॄ':'ೄ','ॢ':'ೢ','ॣ':'ೣ','े':'ೇ','ै':'ೈ','ो':'ೋ','ौ':'ೌ','्':'್' };
+        const DEVA_CONSONANTS = { 'क':'ಕ','ख':'ಖ','ग':'ಗ','घ':'ಘ','ङ':'ಙ','च':'ಚ','छ':'ಛ','ज':'ಜ','झ':'ಝ','ञ':'ಞ','ट':'ಟ','ठ':'ಠ','ड':'ಡ','ढ':'ಢ','ण':'ಣ','त':'ತ','थ':'ಥ','द':'ದ','ध':'ಧ','न':'ನ','प':'ಪ','फ':'ಫ','ब':'ಬ','भ':'ಭ','म':'ಮ','य':'ಯ','र':'ರ','ल':'ಲ','व':'ವ','श':'ಶ','ष':'ಷ','स':'ಸ','ह':'ಹ','ळ':'ಳ' };
+        const DEVA_SIGNS = { 'ं':'ಂ','ः':'ಃ','ऽ':'ऽ','।':'।','॥':'॥','ँ':'ಂ' };
+        function transliterateDevaToKannada(t) { let o = ''; for (let i = 0; i < t.length; i++) { const c = t[i]; o += DEVA_VOWELS[c] || DEVA_CONSONANTS[c] || DEVA_MATRAS[c] || DEVA_SIGNS[c] || c; } return o; }
+        function getFormattedVerse(ref, sc) { const e = GAME_CONTENT.verses[ref]; if (!e) return ''; return sc === 'deva' ? e.devanagari : (e.kannada || transliterateDevaToKannada(e.devanagari)); }
+        let currentSanskritScript = 'kn';
+        function getUI() { const l = GAME_CONTENT.config.interfaceLang || 'kn'; return GAME_CONTENT.i18n[l] || GAME_CONTENT.i18n.kn; }
+        function getCardLocalized(c) { const l = GAME_CONTENT.config.cardLang || 'kn'; return (c.content && (c.content[l] || c.content.kn)) || { cardText: '' }; }
+        function bindStaticContent() {
+            const ui = getUI();
+            document.title = ui.superTitle + " — " + ui.gameTitle;
+            document.getElementById('ui-super-title').textContent = ui.superTitle;
+            document.getElementById('ui-game-title').textContent = ui.gameTitle;
+            document.getElementById('ui-subtitle').textContent = ui.subtitle;
+            document.getElementById('ui-instruction-banner').textContent = ui.gameplayInstruction;
+            document.getElementById('ui-welcome-title').textContent = ui.welcomeTitle;
+            document.getElementById('ui-welcome-body').textContent = ui.welcomeBody;
+            document.getElementById('ui-metaphor-note').textContent = ui.metaphorNote;
+            document.getElementById('start-game-btn').textContent = ui.startButtonLabel;
+            document.getElementById('play-again-btn').textContent = ui.playAgainButtonLabel;
+            document.getElementById('share-result-btn').textContent = ui.shareButtonLabel;
+            document.getElementById('ui-complete-heading').textContent = ui.completionHeading;
+            document.getElementById('ui-complete-sub').textContent = ui.completionSubheading;
+            document.getElementById('ui-sanskrit-ref').textContent = ui.completionRef;
+            document.getElementById('ui-dedication-line').textContent = ui.dedicationLine;
+            document.getElementById('ui-heading-moola').textContent = ui.headingMoola;
+            if (ui.labels) {
+                document.getElementById('ui-label-sattvika').textContent = ui.labels.sattvika;
+                document.getElementById('ui-sub-sattvika').textContent = ui.labels.sattvikaSub;
+                document.getElementById('ui-label-rajasika').textContent = ui.labels.rajasika;
+                document.getElementById('ui-sub-rajasika').textContent = ui.labels.rajasikaSub;
+                document.getElementById('ui-label-tamasika').textContent = ui.labels.tamasika;
+                document.getElementById('ui-sub-tamasika').textContent = ui.labels.tamasikaSub;
+                document.getElementById('ui-score-label').textContent = ui.labels.score;
+                document.getElementById('ui-tray-title').textContent = ui.labels.trayTitle;
+            }
+            document.getElementById('ui-sanskrit-verse').textContent = getFormattedVerse('14.26', currentSanskritScript);
+        }
+        class SoundEngine {
+            constructor() { this.enabled = true; this.ctx = null; }
+            init() { if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) this.ctx = new A(); } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
+            playSelect() { if (!this.enabled) return; this.init(); if (!this.ctx) return; const n = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(520, n); o.frequency.exponentialRampToValueAtTime(660, n + 0.08); g.gain.setValueAtTime(0.11, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.09); o.connect(g); g.connect(this.ctx.destination); o.start(n); o.stop(n + 0.095); }
+            playCorrect(gu) { if (!this.enabled) return; this.init(); if (!this.ctx) return; const n = this.ctx.currentTime, m = { sattvika: [523.25, 659.25, 783.99, 1046.5], rajasika: [440, 554.37, 659.25, 880], tamasika: [220, 277.18, 329.63, 440] }; (m[gu] || m.sattvika).forEach((f, i) => { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = i % 2 === 0 ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, n + i * 0.05); g.gain.setValueAtTime(0.1, n + i * 0.05); g.gain.exponentialRampToValueAtTime(0.001, n + i * 0.05 + 0.55); o.connect(g); g.connect(this.ctx.destination); o.start(n + i * 0.05); o.stop(n + i * 0.05 + 0.58); }); }
+            playError() { if (!this.enabled) return; this.init(); if (!this.ctx) return; const n = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(185, n); o.frequency.linearRampToValueAtTime(135, n + 0.2); g.gain.setValueAtTime(0.085, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.22); o.connect(g); g.connect(this.ctx.destination); o.start(n); o.stop(n + 0.23); }
+            playVictory() { if (!this.enabled) return; this.init(); if (!this.ctx) return; const n = this.ctx.currentTime; [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, n + i * 0.1); g.gain.setValueAtTime(0.13, n + i * 0.1); g.gain.exponentialRampToValueAtTime(0.001, n + i * 0.1 + 0.85); o.connect(g); g.connect(this.ctx.destination); o.start(n + i * 0.1); o.stop(n + i * 0.1 + 0.88); }); }
+        }
+        const sound = new SoundEngine();
+        const canvas = document.getElementById('particle-canvas'), ctx = canvas.getContext('2d');
+        let particles = [], reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, particleRafId = null;
+        function resizeCanvas() { const dpr = Math.min(window.devicePixelRatio || 1, 1.5); canvas.width = Math.floor(window.innerWidth * dpr); canvas.height = Math.floor(window.innerHeight * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        const GUNA_COLORS = { sattvika: ['#ffd700', '#fff3a1', '#ffb700'], rajasika: ['#ffffff', '#cbd5e1', '#94a3b8'], tamasika: ['#94a3b8', '#64748b', '#cbd5e1'] };
+        function spawnTransferParticles(sx, sy, ex, ey, gu) { if (reducedMotion || document.hidden) return; const pal = GUNA_COLORS[gu] || GUNA_COLORS.sattvika; for (let i = 0; i < 18; i++) particles.push({ type: 'stream', x: sx + (Math.random() - 0.5) * 45, y: sy + (Math.random() - 0.5) * 30, tx: ex + (Math.random() - 0.5) * 28, ty: ey + (Math.random() - 0.5) * 40, progress: 0, speed: 0.03 + Math.random() * 0.02, curveOffset: (Math.random() - 0.5) * 85, size: 2.8 + Math.random() * 3.2, color: pal[Math.floor(Math.random() * pal.length)] }); ensureParticleLoop(); }
+        function spawnCelebrationBurst(cx, cy, gu, cnt) { if (reducedMotion || document.hidden) return; const pal = GUNA_COLORS[gu] || GUNA_COLORS.sattvika; for (let i = 0; i < (cnt || 28); i++) { const a = Math.random() * Math.PI * 2, s = 1.4 + Math.random() * 3.8; particles.push({ type: 'burst', x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.0, gravity: 0.06, size: 2.2 + Math.random() * 3.2, color: pal[Math.floor(Math.random() * pal.length)], alpha: 1, decay: 0.018 + Math.random() * 0.012 }); } ensureParticleLoop(); }
+        function ensureParticleLoop() { if (particleRafId === null && !document.hidden) particleRafId = requestAnimationFrame(renderParticles); }
+        function renderParticles() {
+            particleRafId = null; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            if (reducedMotion || document.hidden || particles.length === 0) { particles = []; return; }
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                if (p.type === 'stream') { p.progress += p.speed; if (p.progress >= 1) { particles.splice(i, 1); continue; } const t = p.progress, e = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; ctx.save(); ctx.globalAlpha = Math.sin(t * Math.PI); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x + (p.tx - p.x) * e + Math.sin(t * Math.PI) * p.curveOffset, p.y + (p.ty - p.y) * e, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+                else { p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.alpha -= p.decay; if (p.alpha <= 0) { particles.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+            }
+            if (particles.length > 0 && !document.hidden) particleRafId = requestAnimationFrame(renderParticles);
+        }
+        document.addEventListener('visibilitychange', () => { if (document.hidden && particleRafId !== null) { cancelAnimationFrame(particleRafId); particleRafId = null; } else if (!document.hidden && particles.length > 0) ensureParticleLoop(); });
+        let sessionEpoch = 0, timerInterval = null, activeFillAnimations = {}, lastShuffleSignature = '';
+        let state = { score: 0, correctCount: 0, wrongCount: 0, elapsedSeconds: 0, timerRunning: false, gunaCounts: { sattvika: 0, rajasika: 0, tamasika: 0 }, selectedCardId: null, placedIds: new Set(), shuffledCards: [], lastPlacedItem: null };
+        const cardsGrid = document.getElementById('cards-grid'), cardsSection = document.getElementById('cards-section'), scoreVal = document.getElementById('score-val'), placedCountEl = document.getElementById('placed-count'), progressBar = document.getElementById('progress-bar'), timerVal = document.getElementById('timer-val'), selectedIndicator = document.getElementById('selected-indicator'), feedbackDrawer = document.getElementById('feedback-drawer'), fbDetailsBody = document.getElementById('fb-details-body'), fbToggleDetailsBtn = document.getElementById('fb-toggle-details-btn'), fbCloseDetailsBtn = document.getElementById('fb-close-details-btn'), pedestals = document.querySelectorAll('.sculpture-pedestal');
+        function collapseFeedbackDetails(scrollBack) {
+            fbDetailsBody.classList.remove('expanded'); fbToggleDetailsBtn.setAttribute('aria-expanded', 'false'); fbToggleDetailsBtn.style.display = 'inline-flex';
+            if (scrollBack && cardsSection) { const target = feedbackDrawer.classList.contains('visible') ? feedbackDrawer : cardsSection; target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' }); }
+        }
+        function expandFeedbackDetails() { fbDetailsBody.classList.add('expanded'); fbToggleDetailsBtn.setAttribute('aria-expanded', 'true'); fbToggleDetailsBtn.style.display = 'none'; }
+        fbToggleDetailsBtn.addEventListener('click', () => { sound.playSelect(); expandFeedbackDetails(); });
+        fbCloseDetailsBtn.addEventListener('click', () => { sound.playSelect(); collapseFeedbackDetails(true); });
+        function formatDuration(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ":" + String(sec % 60).padStart(2, '0'); }
+        function startTimer() { if (state.timerRunning) return; state.timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(() => { if (!document.hidden && state.timerRunning) { state.elapsedSeconds += 1; timerVal.textContent = formatDuration(state.elapsedSeconds); } }, 1000); }
+        function stopTimer() { state.timerRunning = false; clearInterval(timerInterval); timerInterval = null; }
+        function fisherYatesNonRepeatingShuffle(arr) {
+            let c = [...arr], att = 0;
+            do { c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } att += 1; }
+            while (c.length > 1 && c.map(x => x.id).join(',') === lastShuffleSignature && att < 10);
+            lastShuffleSignature = c.map(x => x.id).join(','); return c;
+        }
+        function initGame() {
+            sessionEpoch += 1; stopTimer(); clearToast(); particles = []; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            Object.values(activeFillAnimations).forEach(r => cancelAnimationFrame(r)); activeFillAnimations = {};
+            state = { score: 0, correctCount: 0, wrongCount: 0, elapsedSeconds: 0, timerRunning: false, gunaCounts: { sattvika: 0, rajasika: 0, tamasika: 0 }, selectedCardId: null, placedIds: new Set(), shuffledCards: fisherYatesNonRepeatingShuffle(GAME_CONTENT.cards), lastPlacedItem: null };
+            timerVal.textContent = "00:00"; updateHUD(); selectedIndicator.textContent = getUI().selectCardPrompt; collapseFeedbackDetails(false); feedbackDrawer.classList.remove('visible');
+            ['sattvika', 'rajasika', 'tamasika'].forEach(g => {
+                const r = document.getElementById('fill-rect-' + g); if (r) r.setAttribute('y', '230');
+                const p = document.getElementById('pedestal-' + g); p.classList.remove('completed-' + g, 'ready-target', 'drag-over', 'shake-error');
+                document.querySelectorAll('#dots-' + g + ' .dot').forEach(d => d.className = 'dot');
+            });
+            renderCards();
+        }
+        function updateHUD() { scoreVal.textContent = state.score; placedCountEl.textContent = state.correctCount; progressBar.style.width = ((state.correctCount / GAME_CONTENT.cards.length) * 100) + "%"; }
+        function renderCards() {
+            cardsGrid.innerHTML = '';
+            state.shuffledCards.forEach(item => {
+                if (state.placedIds.has(item.id)) return;
+                const loc = getCardLocalized(item), card = document.createElement('div');
+                card.className = 'trait-card'; card.dataset.id = item.id; card.dataset.guna = item.guna;
+                const td = document.createElement('div'); td.textContent = loc.cardText; card.appendChild(td);
+                setupCardInteractions(card, item); cardsGrid.appendChild(card);
+            });
+        }
+        function selectCard(cardEl, item) {
+            if (state.placedIds.has(item.id)) return; startTimer(); sound.playSelect(); collapseFeedbackDetails(false);
+            document.querySelectorAll('.trait-card.selected').forEach(c => c.classList.remove('selected'));
+            if (state.selectedCardId === item.id) { state.selectedCardId = null; selectedIndicator.textContent = getUI().selectCardPrompt; pedestals.forEach(p => p.classList.remove('ready-target')); }
+            else { state.selectedCardId = item.id; cardEl.classList.add('selected'); selectedIndicator.textContent = getUI().placeCardPrompt; pedestals.forEach(p => p.classList.add('ready-target')); }
+        }
+        function setupCardInteractions(cardEl, item) {
+            let sx = 0, sy = 0, isDrag = false, ghost = null, pAct = false;
+            cardEl.addEventListener('pointerdown', (e) => { if (state.placedIds.has(item.id) || (e.pointerType === 'mouse' && e.button !== 0)) return; sound.init(); sx = e.clientX; sy = e.clientY; isDrag = false; pAct = true; });
+            cardEl.addEventListener('pointermove', (e) => {
+                if (!pAct || state.placedIds.has(item.id)) return;
+                const dx = e.clientX - sx, dy = e.clientY - sy;
+                if (!isDrag) {
+                    if (e.pointerType === 'touch') { if (dy > 14 && Math.abs(dy) > Math.abs(dx)) { pAct = false; return; } if (dy < -24 && Math.abs(dy) > Math.abs(dx) * 1.1) beginDrag(e); }
+                    else if (Math.hypot(dx, dy) > 10) beginDrag(e);
+                }
+                if (isDrag && ghost) {
+                    ghost.style.left = (e.clientX - ghost.offsetWidth / 2) + "px"; ghost.style.top = (e.clientY - ghost.offsetHeight / 2) + "px";
+                    pedestals.forEach(p => { const r = p.getBoundingClientRect(); p.classList.toggle('drag-over', e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom); });
+                }
+            });
+            function beginDrag(e) {
+                isDrag = true; startTimer(); collapseFeedbackDetails(false); try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
+                document.querySelectorAll('.trait-card.selected').forEach(c => c.classList.remove('selected'));
+                state.selectedCardId = item.id; cardEl.classList.add('selected'); pedestals.forEach(p => p.classList.add('ready-target'));
+                ghost = cardEl.cloneNode(true); ghost.classList.add('dragging-ghost'); ghost.style.width = cardEl.offsetWidth + "px"; document.body.appendChild(ghost); cardEl.style.opacity = '0.35';
+            }
+            const finish = (e) => {
+                if (!pAct) return; pAct = false;
+                try { if (cardEl.hasPointerCapture(e.pointerId)) cardEl.releasePointerCapture(e.pointerId); } catch (_) {}
+                if (isDrag) {
+                    isDrag = false; cardEl.style.opacity = ''; if (ghost) { ghost.remove(); ghost = null; }
+                    let dropPed = null;
+                    pedestals.forEach(p => { p.classList.remove('drag-over'); const r = p.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) dropPed = p; });
+                    if (dropPed) attemptPlacement(item, cardEl, dropPed);
+                } else if (Math.hypot(e.clientX - sx, e.clientY - sy) < 14) selectCard(cardEl, item);
+            };
+            cardEl.addEventListener('pointerup', finish);
+            cardEl.addEventListener('pointercancel', () => { pAct = false; isDrag = false; cardEl.style.opacity = ''; if (ghost) { ghost.remove(); ghost = null; } pedestals.forEach(p => p.classList.remove('drag-over')); });
+        }
+        pedestals.forEach(ped => {
+            ped.addEventListener('click', () => {
+                if (!state.selectedCardId) { showToast(getUI().selectFirstToast); return; }
+                const item = GAME_CONTENT.cards.find(t => t.id === state.selectedCardId);
+                const cardEl = document.querySelector('.trait-card[data-id="' + state.selectedCardId + '"]');
+                if (item && cardEl && !state.placedIds.has(item.id)) attemptPlacement(item, cardEl, ped);
+            });
+        });
+        function attemptPlacement(item, cardEl, pedestalEl) {
+            if (state.placedIds.has(item.id)) return; startTimer();
+            if (item.guna === pedestalEl.dataset.guna) handleCorrectPlacement(item, cardEl, pedestalEl);
+            else handleIncorrectPlacement(cardEl, pedestalEl);
+        }
+        function handleCorrectPlacement(item, cardEl, pedestalEl) {
+            const ep = sessionEpoch; state.placedIds.add(item.id); state.selectedCardId = null; state.correctCount += 1;
+            state.score = Math.min(2400, state.score + 100); state.gunaCounts[item.guna] += 1; state.lastPlacedItem = item;
+            sound.playCorrect(item.guna); updateHUD(); selectedIndicator.textContent = getUI().selectCardPrompt; pedestals.forEach(p => p.classList.remove('ready-target'));
+            const cr = cardEl.getBoundingClientRect(), pr = pedestalEl.getBoundingClientRect();
+            spawnTransferParticles(cr.left + cr.width / 2, cr.top + cr.height / 2, pr.left + pr.width / 2, pr.top + pr.height * 0.52, item.guna);
+            cardEl.remove();
+            const cnt = state.gunaCounts[item.guna]; animateSculptureFill(item.guna, cnt, ep);
+            const dots = document.querySelectorAll('#dots-' + item.guna + ' .dot'); if (dots[cnt - 1]) dots[cnt - 1].classList.add('filled-' + item.guna);
+            if (cnt === 8) {
+                setTimeout(() => { if (sessionEpoch !== ep) return; pedestalEl.classList.add('completed-' + item.guna); const fr = pedestalEl.getBoundingClientRect(); spawnCelebrationBurst(fr.left + fr.width / 2, fr.top + fr.height / 2, item.guna, 32); }, 360);
+            }
+            const ui = getUI(), loc = getCardLocalized(item), gMap = { sattvika: ui.labels.sattvika, rajasika: ui.labels.rajasika, tamasika: ui.labels.tamasika };
+            document.getElementById('fb-guna-badge').textContent = ui.correctPrefix + " • " + gMap[item.guna];
+            document.getElementById('fb-points-pill').textContent = "+100 " + ui.labels.score;
+            document.getElementById('fb-verse-ref').textContent = ui.verseRefPrefix + " " + item.reference;
+            document.getElementById('fb-trait-title').textContent = loc.cardText;
+            document.getElementById('fb-moola-shloka').textContent = getFormattedVerse(item.reference, currentSanskritScript);
+            collapseFeedbackDetails(false);
+            feedbackDrawer.classList.add('visible');
+            if (state.correctCount === GAME_CONTENT.cards.length) {
+                stopTimer();
+                setTimeout(() => { if (sessionEpoch === ep) triggerFinalCelebration(ep); }, 900);
+            }
+        }
+        function animateSculptureFill(guna, stepCount, ep) {
+            const rect = document.getElementById('fill-rect-' + guna); if (!rect) return;
+            if (activeFillAnimations[guna]) cancelAnimationFrame(activeFillAnimations[guna]);
+            const targetY = 230 - (stepCount / 8) * 230;
+            if (reducedMotion) { rect.setAttribute('y', targetY.toFixed(1)); return; }
+            const curY = parseFloat(rect.getAttribute('y')), dur = 550, st = performance.now();
+            function step(now) {
+                if (sessionEpoch !== ep) return;
+                const p = Math.min((now - st) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+                rect.setAttribute('y', (curY + (targetY - curY) * e).toFixed(1));
+                if (p < 1) activeFillAnimations[guna] = requestAnimationFrame(step); else delete activeFillAnimations[guna];
+            }
+            activeFillAnimations[guna] = requestAnimationFrame(step);
+        }
+        function handleIncorrectPlacement(cardEl, pedestalEl) {
+            sound.playError(); state.wrongCount += 1; state.score = Math.max(0, state.score - 15); updateHUD();
+            if (!reducedMotion) { cardEl.classList.remove('shake-error'); pedestalEl.classList.remove('shake-error'); void cardEl.offsetWidth; cardEl.classList.add('shake-error'); pedestalEl.classList.add('shake-error'); setTimeout(() => { cardEl.classList.remove('shake-error'); pedestalEl.classList.remove('shake-error'); }, 420); }
+            showToast(getUI().incorrectMessage);
+        }
+        const GUNA_ORDER = ['sattvika', 'rajasika', 'tamasika'];
+        let currentStudyGuna = 'sattvika';
+        function renderStudyGroup(guna) {
+            currentStudyGuna = guna;
+            document.querySelectorAll('.study-tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.studyGuna === guna));
+            const ui = getUI(), panel = document.getElementById('study-group-panel');
+            panel.innerHTML = ''; panel.scrollTop = 0;
+            const groupCards = GAME_CONTENT.cards.filter(c => c.guna === guna);
+            const groupedMap = new Map();
+            groupCards.forEach(card => {
+                if (!groupedMap.has(card.reference)) groupedMap.set(card.reference, { reference: card.reference, traits: [] });
+                groupedMap.get(card.reference).traits.push(getCardLocalized(card).cardText);
+            });
+            groupedMap.forEach(entry => {
+                const block = document.createElement('div'); block.className = 'study-verse-card';
+                const refDiv = document.createElement('div'); refDiv.className = 'study-verse-ref'; refDiv.textContent = ui.verseRefPrefix + " " + entry.reference; block.appendChild(refDiv);
+                const ul = document.createElement('ul'); ul.className = 'study-trait-list';
+                entry.traits.forEach(tText => { const li = document.createElement('li'); li.className = 'study-trait-item'; li.textContent = tText; ul.appendChild(li); });
+                block.appendChild(ul);
+                const shlokaDiv = document.createElement('div'); shlokaDiv.className = 'study-shloka-text'; shlokaDiv.textContent = getFormattedVerse(entry.reference, currentSanskritScript); block.appendChild(shlokaDiv);
+                panel.appendChild(block);
+            });
+        }
+        document.getElementById('open-study-btn').addEventListener('click', () => { sound.playSelect(); document.getElementById('results-view').style.display = 'none'; document.getElementById('study-view').classList.add('active'); renderStudyGroup('sattvika'); });
+        document.getElementById('close-study-btn').addEventListener('click', () => { sound.playSelect(); document.getElementById('study-view').classList.remove('active'); document.getElementById('results-view').style.display = 'block'; });
+        document.querySelectorAll('.study-tab-btn').forEach(btn => btn.addEventListener('click', () => { sound.playSelect(); renderStudyGroup(btn.dataset.studyGuna); }));
+        document.getElementById('study-prev-group').addEventListener('click', () => { sound.playSelect(); renderStudyGroup(GUNA_ORDER[(GUNA_ORDER.indexOf(currentStudyGuna) - 1 + 3) % 3]); });
+        document.getElementById('study-next-group').addEventListener('click', () => { sound.playSelect(); renderStudyGroup(GUNA_ORDER[(GUNA_ORDER.indexOf(currentStudyGuna) + 1) % 3]); });
+        function triggerFinalCelebration(ep) {
+            clearToast();
+            sound.playVictory();
+            ['sattvika', 'rajasika', 'tamasika'].forEach((g, idx) => { setTimeout(() => { if (sessionEpoch !== ep) return; const r = document.getElementById('pedestal-' + g).getBoundingClientRect(); spawnCelebrationBurst(r.left + r.width / 2, r.top + r.height / 2, g, 36); }, idx * 180); });
+            document.getElementById('study-view').classList.remove('active'); document.getElementById('results-view').style.display = 'block';
+            document.getElementById('ui-sanskrit-verse').textContent = getFormattedVerse('14.26', currentSanskritScript);
+            document.getElementById('final-score-val').textContent = state.score + " / 2400";
+            document.getElementById('final-correct-val').textContent = state.correctCount + " / 24";
+            document.getElementById('final-wrong-val').textContent = String(state.wrongCount);
+            document.getElementById('final-time-val').textContent = formatDuration(state.elapsedSeconds);
+            setTimeout(() => { if (sessionEpoch === ep) document.getElementById('complete-modal').classList.add('active'); }, 550);
+        }
+        function buildShareText() {
+            const ui = getUI(); let shareUrl = "";
+            try { if (window.location.protocol === 'http:' || window.location.protocol === 'https:') shareUrl = "\n" + window.location.href; } catch (_) {}
+            return ui.superTitle + " — " + ui.gameTitle + "\nಅಂಕಗಳು: " + state.score + " / 2400\nಸರಿಯಾದ ಉತ್ತರಗಳು: " + state.correctCount + " / 24\nತಪ್ಪು ಪ್ರಯತ್ನಗಳು: " + state.wrongCount + "\nಸಮಯ: " + formatDuration(state.elapsedSeconds) + "\n\n" + ui.shareInvite + shareUrl;
+        }
+        async function shareResult() {
+            const text = buildShareText();
+            if (navigator.share) { try { await navigator.share({ title: getUI().superTitle + " — " + getUI().gameTitle, text: text }); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
+            let copied = false;
+            try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); copied = true; } } catch (_) {}
+            if (!copied) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { copied = document.execCommand('copy'); } catch (_) {} ta.remove(); }
+            if (copied) showToast("ಫಲಿತಾಂಶವನ್ನು ನಕಲಿಸಲಾಗಿದೆ! WhatsApp ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ ಹಂಚಿಕೊಳ್ಳಿ.", true);
+            else window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+        }
+        let toastTimer = null;
+        function clearToast() { clearTimeout(toastTimer); const t = document.getElementById('toast-msg'); if (t) t.classList.remove('show'); }
+        function showToast(msg, isInfo) { const t = document.getElementById('toast-msg'); t.textContent = msg; t.classList.toggle('info-toast', !!isInfo); t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2500); }
+        const guideModal = document.getElementById('guide-modal'), completeModal = document.getElementById('complete-modal'), motionBtn = document.getElementById('motion-btn');
+        function applyReducedMotionState() { document.body.classList.toggle('reduced-motion', reducedMotion); motionBtn.classList.toggle('active-toggle', reducedMotion); if (reducedMotion) { particles = []; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); } }
+        document.getElementById('start-game-btn').addEventListener('click', () => { sound.init(); sound.playSelect(); guideModal.classList.remove('active'); startTimer(); });
+        document.getElementById('info-btn').addEventListener('click', () => { sound.playSelect(); guideModal.classList.add('active'); });
+        motionBtn.addEventListener('click', () => { reducedMotion = !reducedMotion; applyReducedMotionState(); showToast(reducedMotion ? "ಕಡಿಮೆ ಚಲನೆ (Reduced Motion) ಸಕ್ರಿಯವಾಗಿದೆ" : "ಸಾಮಾನ್ಯ ಅನಿಮೇಷನ್ ಸಕ್ರಿಯವಾಗಿದೆ", true); });
+        document.getElementById('sound-btn').addEventListener('click', () => { sound.enabled = !sound.enabled; document.getElementById('sound-icon').textContent = sound.enabled ? '🔊' : '🔇'; if (sound.enabled) sound.playSelect(); });
+        document.getElementById('restart-btn').addEventListener('click', () => { sound.playSelect(); completeModal.classList.remove('active'); initGame(); startTimer(); });
+        document.getElementById('play-again-btn').addEventListener('click', () => { sound.playSelect(); completeModal.classList.remove('active'); initGame(); startTimer(); });
+        document.getElementById('share-result-btn').addEventListener('click', shareResult);
+        window.onload = function () { currentSanskritScript = GAME_CONTENT.config.defaultSanskritScript || 'kn'; bindStaticContent(); applyReducedMotionState(); initGame(); };
+    </script>
+</body>
+</html>
